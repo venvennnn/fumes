@@ -1,0 +1,14 @@
+{
+  "data": {
+    "is_management_key": false,
+    "limit": 100,
+    "limit_remaining": 74.5,
+    "limit_reset": "monthly",
+    "usage": 25.5,
+    "usage_daily": 25.5,
+    "usage_monthly": 25.5,
+    "usage_weekly": 25.5,
+    "organization_id": null,
+    "workspace_id": "0df9e665-d932-5740-b2c7-b52af166bc11"
+  }
+}

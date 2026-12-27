@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B62E0;text-decoration:none}a:hover{color:#084AAB}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7FB0F7;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}.t tbody tr:last-child>*{border-bottom:0}
+@media (prefers-reduced-motion:no-preference){button{transition:transform .16s ease}button:active{transform:scale(.98)}}
+</style>
+</helmet>
+<div style="position: relative; width: 400px; height: 960px; box-sizing: border-box; background: #F1F2F5; color: #1A1C20; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; overflow: hidden">
+<div style="position: absolute; z-index: 1; left: 0; right: 0; top: 0; padding: 0 12px 10px; background: rgba(241,242,245,.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px)">
+<header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px"><h1 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em">Fumes</h1><nav style="display: flex; gap: 18px"><a href="Analytics.dc.html">Analytics</a><a href="Settings.dc.html">Settings</a></nav></header>
+<div role="group" aria-label="Filter by type" style="display: flex; padding: 3px; border-radius: 19px; background: #E0E3E8"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="flex: 1; height: 32px; padding: 0; border: 0; border-radius: 16px; background: {{ t.bg }}; color: #1A1C20; font: 500 14px/20px Inter, system-ui, sans-serif; cursor: pointer">{{ t.label }}</button></sc-for></div>
+</div>
+<div tabindex="0" aria-label="Providers" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 116px 12px 16px">
+<section style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; align-items: center; gap: 16px"><svg aria-hidden="true" width="52" height="52" viewBox="-20 -20 40 40" style="display: block; flex: none"><circle r="17.25" fill="none" stroke="#DCF0E5" stroke-width="3.5"></circle><circle r="17.25" fill="none" stroke="#2FA36B" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="91 100" transform="rotate(-90)"></circle><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1A1C20">Gk</text></svg><div style="flex: 1"><h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600; letter-spacing: -0.015em">Grok, 91% left</h2><p style="margin: 2px 0 0; color: #5F646D">Most room right now</p></div><button type="button" style="height: 36px; padding: 0 18px; border: 0; border-radius: 18px; background: #0B62E0; color: #FFFFFF; font: 600 15px/20px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; ">Open</button></section>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2"><section>
+<h2 style="margin: 0; padding: 20px 20px 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: #5F646D">{{ g.title }}</h2>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 4px 0"><sc-for list="{{ g.rows }}" as="p" hint-placeholder-count="4"><article>
+<button type="button" onClick="{{ p.toggle }}" aria-expanded="{{ p.open }}" style="width: 100%; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 16px; border: 0; background: transparent; color: inherit; font: 15px/20px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer"><svg aria-hidden="true" width="38" height="38" viewBox="-20 -20 40 40" style="display: block; flex: none"><circle r="17.25" fill="none" stroke="{{ p.tr }}" stroke-width="3.5"></circle><circle r="17.25" fill="none" stroke="{{ p.col }}" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ p.n }} 100" transform="rotate(-90)"></circle><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1A1C20">{{ p.mono }}</text></svg><span style="flex: 1"><strong style="display: block; font-weight: 500">{{ p.name }}</strong><span style="display: block; font-size: 13px; line-height: 17px; color: #5F646D">{{ p.sub }}</span></span><strong style="font-size: 17px; font-weight: 600">{{ p.fig }}</strong></button>
+<sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}"><div style="padding: 4px 20px 14px 66px; font-size: 13px; line-height: 18px">
+<sc-for list="{{ p.windows }}" as="w" hint-placeholder-count="2"><div style="margin-bottom: 10px"><div style="display: flex; gap: 6px; margin-bottom: 5px"><strong style="font-weight: 600">{{ w.label }}</strong><span style="color: #5F646D">{{ w.reset }}</span><strong style="margin-left: auto; font-weight: 600">{{ w.pct }}</strong></div><div style="height: 6px; border-radius: 3px; background: {{ w.tr }}"><div style="width: {{ w.pct }}; height: 6px; border-radius: 3px; background: {{ w.col }}"></div></div></div></sc-for>
+<div style="color: #5F646D">{{ p.source }}, {{ p.updated }}</div>
+<div style="display: flex; gap: 8px; margin-top: 10px"><button type="button" style="height: 32px; padding: 0 18px; border: 0; border-radius: 16px; background: #E9EBEF; color: #1A1C20; font: 600 15px/20px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; font-size: 14px; padding: 0 14px">Open</button><button type="button" style="height: 32px; padding: 0 18px; border: 0; border-radius: 16px; background: #E9EBEF; color: #1A1C20; font: 600 15px/20px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; font-size: 14px; padding: 0 14px">Refresh</button><button type="button" style="height: 32px; padding: 0 18px; border: 0; border-radius: 16px; background: #E9EBEF; color: #1A1C20; font: 600 15px/20px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; font-size: 14px; padding: 0 14px">Pin</button></div>
+</div></sc-if></article></sc-for></div>
+</section></sc-for>
+<a href="Providers.dc.html" style="display: block; margin-top: 10px; padding: 16px 20px; border-radius: 24px; background: #FFFFFF; font-weight: 500">Add a tool</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 400, "height": 960}}'>
+// Sample values for the mockup. type, name, plan, source, figure, caption, running out?, [window, % left, % that should be left at an even pace, reset], updated
+const DATA = [
+  ['Chat', 'Claude', 'Max, Work', 'Exact reading', '27 min', 'left at this pace', 1, [['5 hour', 12, 34, 'Resets in 1h 42m'], ['Weekly', 39, 32, 'Resets in 2d 6h']], '2 min ago'],
+  ['Media', 'ElevenLabs', 'Creator', 'Exact reading', '29%', 'left this month', 0, [['Monthly', 29, 30, 'Resets in 9d']], '12 min ago'],
+  ['APIs', 'OpenRouter', 'Prepaid', 'Exact reading', '$6.40', 'credit left', 0, [['Credits', 32, null, 'Doesn’t reset']], '12 min ago'],
+  ['Media', 'Runway', 'Standard', 'From your open tab', '36%', 'left this month', 0, [['Monthly', 36, 40, 'Resets in 12d']], '3h ago'],
+  ['Media', 'Suno', 'Pro', 'From your open tab', '7 days', 'left at this pace', 1, [['Monthly', 38, 60, 'Resets in 18d']], '1h ago'],
+  ['Chat', 'ChatGPT', 'Plus', 'From your open tab', '1 hour', 'left at this pace', 1, [['5 hour', 50, 80, 'Resets in 4h'], ['Weekly', 66, 59, 'Resets in 4d 3h']], '6 min ago'],
+  ['Coding', 'GitHub Copilot', 'Pro', 'From your open tab', '68%', 'left this month', 0, [['Monthly', 68, 16, 'Resets in 5d']], '40 min ago'],
+  ['Chat', 'Perplexity', 'Pro', 'Estimated from your messages', '78%', 'left today', 0, [['Daily', 78, 59, 'Resets in 14h']], '40 min ago'],
+  ['Chat', 'Gemini', 'AI Pro', 'From your open tab', '82%', 'left this week', 0, [['5 hour', 88, 67, 'Resets in 3h 20m'], ['Weekly', 82, 72, 'Resets in 5d 1h']], '1h ago'],
+  ['Chat', 'Grok', 'SuperGrok', 'From your open tab', '91%', 'left this week', 0, [['Weekly', 91, 26, 'Resets in 1d 20h']], '1h ago'],
+].map(([type, name, plan, source, fig, cap, low, ws, updated]) => ({ type, name, plan, source, fig, cap, low, updated, mono: { Claude: 'Cl', ElevenLabs: 'El', OpenRouter: 'Or', Runway: 'Ru', Suno: 'Su', ChatGPT: 'Gp', 'GitHub Copilot': 'Co', Perplexity: 'Px', Gemini: 'Ge', Grok: 'Gk' }[name], left: Math.min(...ws.map((w) => w[1])) + '%',
+  windows: ws.map(([label, l, e, reset]) => ({ label, reset, pct: l + '%', tick: (e ?? 0) + '%', show: e === null ? 'none' : 'block', low: low && l < e, aria: `${label}: ${l}% left` })) }));
+class Component extends DCLogic {
+  state = { tab: 'All', open: 'Claude' };
+  renderVals() {
+    const { tab, open } = this.state;
+    const paint = (low) => ({ col: low ? '#F0701C' : '#2FA36B', tr: low ? '#FCE5D7' : '#DCF0E5' });
+    const rows = DATA.filter((d) => tab === 'All' || d.type === tab).map((d) => ({ ...d, ...paint(d.low), n: parseInt(d.left), sub: d.low ? d.cap : d.windows[0].reset, open: open === d.name, windows: d.windows.map((w) => ({ ...w, ...paint(w.low) })), toggle: () => this.setState({ open: open === d.name ? '' : d.name }) }));
+    const groups = [['Running low', rows.filter((r) => r.low)], ['On track', rows.filter((r) => !r.low)]].map(([title, rows]) => ({ title, rows })).filter((g) => g.rows.length);
+    const tabs = ['All', 'Chat', 'Coding', 'Media', 'APIs'].map((label) => ({ label, on: tab === label, bg: tab === label ? '#FFFFFF' : 'transparent', pick: () => this.setState({ tab: label }) }));
+    return { groups, tabs };
+  }
+}
+</script>
+</body>
+</html>

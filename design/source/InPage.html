@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>In-page pill</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B62E0;text-decoration:none}a:hover{color:#084AAB}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7FB0F7;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}.t tbody tr:last-child>*{border-bottom:0}
+@media (prefers-reduced-motion:no-preference){button{transition:transform .16s ease}button:active{transform:scale(.98)}}
+</style>
+</helmet>
+<div style="width: 1120px; height: 720px; box-sizing: border-box; padding: 56px 0 36px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; background: #FFFFFF; color: #1A1C20; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums">
+<div aria-hidden="true" style="width: 700px; display: flex; flex-direction: column; gap: 16px"><div style="align-self: flex-end; width: 260px; height: 48px; border-radius: 24px; background: #F1F2F5; margin-bottom: 12px"></div><div style="height: 10px; width: 94%; border-radius: 5px; background: #EDEEF1; "></div><div style="height: 10px; width: 100%; border-radius: 5px; background: #EDEEF1; "></div><div style="height: 10px; width: 86%; border-radius: 5px; background: #EDEEF1; "></div><div style="height: 10px; width: 48%; border-radius: 5px; background: #EDEEF1; "></div></div>
+<div style="width: 700px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}"><section aria-label="Claude quota" style="width: 320px; box-sizing: border-box; padding: 18px 16px 16px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 12px 40px -12px rgba(26,28,32,.22), 0 0 0 1px rgba(26,28,32,.05)">
+<div style="padding: 0 4px"><h1 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600">Claude <span style="font-weight: 400; color: #5F646D">Max, Work</span></h1>
+<div style="margin: 8px 0 18px"><strong style="font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.03em">27 min</strong> <span style="color: #5F646D">left at this pace</span></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div><div style="display: flex; gap: 6px; font-size: 13px; line-height: 18px; margin-bottom: 6px"><strong style="font-weight: 600">5 hour</strong><span style="color: #5F646D">Resets in 1h 42m</span><strong style="margin-left: auto; font-weight: 600">12%</strong></div><div style="height: 8px; border-radius: 4px; background: #FCE5D7"><div style="width: 12%; height: 8px; border-radius: 4px; background: #F0701C"></div></div></div><div><div style="display: flex; gap: 6px; font-size: 13px; line-height: 18px; margin-bottom: 6px"><strong style="font-weight: 600">Weekly</strong><span style="color: #5F646D">Resets in 2d 6h</span><strong style="margin-left: auto; font-weight: 600">39%</strong></div><div style="height: 8px; border-radius: 4px; background: #DCF0E5"><div style="width: 39%; height: 8px; border-radius: 4px; background: #2FA36B"></div></div></div></div></div>
+<div style="display: flex; gap: 8px; margin-top: 20px"><button type="button" style="height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: #0B62E0; color: #FFFFFF; font: 600 15px/20px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; flex: 1">Switch to Grok</button><button type="button" style="height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: #E9EBEF; color: #1A1C20; font: 600 15px/20px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; ">Hide</button></div>
+</section></sc-if>
+<button type="button" onClick="{{ toggle }}" aria-expanded="{{ open }}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px; border: 0; border-radius: 18px; background: #FFFFFF; color: #1A1C20; font: 600 14px/20px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 12px 40px -12px rgba(26,28,32,.22), 0 0 0 1px rgba(26,28,32,.05)"><svg aria-hidden="true" width="20" height="20" viewBox="-20 -20 40 40" style="display: block; flex: none"><circle r="16.0" fill="none" stroke="#FCE5D7" stroke-width="6"></circle><circle r="16.0" fill="none" stroke="#F0701C" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="12 100" transform="rotate(-90)"></circle></svg>27 min left</button>
+<div aria-hidden="true" style="width: 100%; box-sizing: border-box; height: 108px; padding: 20px 22px; border-radius: 28px; background: #F1F2F5; font-size: 16px; color: #5F646D">Write a message</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1120, "height": 720}}'>
+
+class Component extends DCLogic {
+  state = { open: true };
+  renderVals() { return { open: this.state.open, toggle: () => this.setState({ open: !this.state.open }) }; }
+}
+</script>
+</body>
+</html>

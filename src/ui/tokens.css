@@ -1,0 +1,71 @@
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ground: #f1f2f5;
+  --card: #ffffff;
+  --ink: #1a1c20;
+  --dim: #5f646d;
+  --action: #0b62e0;
+  --ok: #2fa36b;
+  --ok-track: #dcf0e5;
+  --low: #f0701c;
+  --low-track: #fce5d7;
+  --low-text: #b04100;
+  --focus: #7fb0f7;
+  --row-muted: #e9ebef;
+  --segment: #e0e3e8;
+  --danger: #c02a1d;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101113;
+    --card: #1e2024;
+    --ink: #f3f4f6;
+    --dim: #a3a8b0;
+    --action: #2f6fe4;
+    --ok: #46c583;
+    --ok-track: #22392e;
+    --low: #ff9352;
+    --low-track: #46301f;
+    --low-text: #ff9352;
+    --row-muted: #2a2d33;
+    --segment: #2a2d33;
+    color-scheme: dark;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: transform 0.16s ease;
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+}
