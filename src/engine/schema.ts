@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const STORAGE_SCHEMA_VERSION = 1;
+export const STORAGE_SCHEMA_VERSION = 2;
 
 export const confidenceSchema = z.enum(["exact", "session", "estimated"]);
 export const snapshotStatusSchema = z.enum([

@@ -47,6 +47,13 @@ export async function enableProvider(providerId: string): Promise<Settings> {
   return settings;
 }
 
+export async function disableProvider(providerId: string): Promise<Settings> {
+  const settings = await readSettings();
+  settings.enabledProviders = settings.enabledProviders.filter((id) => id !== providerId);
+  await writeSettings(settings);
+  return settings;
+}
+
 export async function setMonthlyBudget(providerId: string, budget: number | null): Promise<void> {
   const settings = await readSettings();
   if (budget === null) {

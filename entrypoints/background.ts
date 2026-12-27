@@ -1,69 +1,156 @@
 import { browser, defineBackground } from "#imports";
-import { refreshApiProvider, refreshEnabledApiProviders } from "../src/providers/api/refresh";
-import { ensureSchemaVersion, saveKey } from "../src/storage/keys";
-import { enableProvider, setMonthlyBudget } from "../src/storage/settings";
+import { captureProviders, providerById } from "../src/providers/registry";
+import { addCaptureRow, readCaptureSession, writeCaptureSession } from "../src/providers/web/capture-store";
+import { captureRowSchema } from "../src/providers/web/validate";
+import {
+  reconcileScripts,
+  registerProviderScripts,
+  unregisterProviderScripts,
+} from "../src/providers/web/scripts";
+import { ensureSchemaVersion } from "../src/storage/migrate";
+import { disableProvider, enableProvider, readSettings } from "../src/storage/settings";
 import { listSnapshots } from "../src/storage/snapshots";
 
-const REFRESH_ALARM = "refresh-api";
+const CAPTURE_MS = 60_000;
 
 export default defineBackground(() => {
   void browser.storage.local.setAccessLevel({
     accessLevel: "TRUSTED_CONTEXTS",
   });
-  void ensureSchemaVersion();
-  void browser.alarms.create(REFRESH_ALARM, { periodInMinutes: 30 });
+  void ensureSchemaVersion().then(() => reconcileScripts());
 
   browser.runtime.onInstalled.addListener(() => {
-    void browser.alarms.create(REFRESH_ALARM, { periodInMinutes: 30 });
-    void refreshEnabledApiProviders();
+    void ensureSchemaVersion().then(() => reconcileScripts());
   });
 
   browser.runtime.onStartup.addListener(() => {
-    void refreshEnabledApiProviders();
+    void reconcileScripts();
   });
 
-  browser.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === REFRESH_ALARM) {
-      void refreshEnabledApiProviders();
-    }
+  browser.permissions.onRemoved.addListener(() => {
+    void reconcileScripts();
   });
 
-  browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    void handleMessage(message).then(sendResponse);
+  browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    void handleMessage(message, sender).then(sendResponse);
     return true;
   });
 });
 
-async function handleMessage(message: unknown): Promise<unknown> {
+async function handleMessage(
+  message: unknown,
+  sender: { tab?: { id?: number; url?: string } },
+): Promise<unknown> {
   if (!message || typeof message !== "object") {
     return { ok: false };
   }
   const payload = message as {
     type?: unknown;
     providerId?: unknown;
-    key?: unknown;
-    monthlyBudget?: unknown;
+    tabId?: unknown;
+    row?: unknown;
   };
 
   if (payload.type === "list") {
-    return { ok: true, snapshots: await listSnapshots() };
+    return {
+      ok: true,
+      snapshots: await listSnapshots(),
+      settings: await readSettings(),
+      capture: await readCaptureSession(),
+    };
   }
 
-  if (payload.type === "save-and-refresh" && typeof payload.providerId === "string") {
-    if (typeof payload.key === "string" && payload.key.length > 0) {
-      await saveKey(payload.providerId, payload.key);
+  if (payload.type === "enable-provider" && typeof payload.providerId === "string") {
+    const provider = providerById(payload.providerId);
+    if (!provider) {
+      return { ok: false };
     }
-    if (typeof payload.monthlyBudget === "number" && Number.isFinite(payload.monthlyBudget)) {
-      await setMonthlyBudget(payload.providerId, payload.monthlyBudget);
+    const granted = await browser.permissions.contains({ origins: provider.hosts });
+    if (!granted) {
+      return { ok: false, reason: "permission" };
     }
-    await enableProvider(payload.providerId);
-    const snapshot = await refreshApiProvider(payload.providerId);
-    return { ok: true, snapshot };
+    await enableProvider(provider.id);
+    await registerProviderScripts(provider.id);
+    return { ok: true };
   }
 
-  if (payload.type === "refresh" && typeof payload.providerId === "string") {
-    const snapshot = await refreshApiProvider(payload.providerId);
-    return { ok: true, snapshot };
+  if (payload.type === "disable-provider" && typeof payload.providerId === "string") {
+    await disableProvider(payload.providerId);
+    await unregisterProviderScripts(payload.providerId);
+    return { ok: true };
+  }
+
+  if (payload.type === "open-provider" && typeof payload.providerId === "string") {
+    const provider = providerById(payload.providerId);
+    if (!provider) {
+      return { ok: false };
+    }
+    await browser.tabs.create({ url: provider.siteUrl });
+    return { ok: true };
+  }
+
+  if (payload.type === "list-tabs" && typeof payload.providerId === "string") {
+    const provider = providerById(payload.providerId);
+    if (!provider) {
+      return { ok: false, tabs: [] };
+    }
+    const tabs = await browser.tabs.query({ url: provider.hosts });
+    return {
+      ok: true,
+      tabs: tabs
+        .filter((tab) => typeof tab.id === "number")
+        .map((tab) => ({ id: tab.id, url: tab.url ?? "" })),
+    };
+  }
+
+  if (payload.type === "capture-start" && typeof payload.providerId === "string" && typeof payload.tabId === "number") {
+    const until = Date.now() + CAPTURE_MS;
+    await writeCaptureSession({
+      providerId: payload.providerId,
+      startedAt: Date.now(),
+      until,
+      rows: [],
+    });
+    await browser.tabs.sendMessage(payload.tabId, { type: "capture-start", until });
+    return { ok: true, until };
+  }
+
+  if (payload.type === "capture-stop") {
+    const session = await readCaptureSession();
+    if (session) {
+      const provider = providerById(session.providerId);
+      if (provider) {
+        const tabs = await browser.tabs.query({ url: provider.hosts });
+        for (const tab of tabs) {
+          if (typeof tab.id === "number") {
+            void browser.tabs.sendMessage(tab.id, { type: "capture-stop" }).catch(() => undefined);
+          }
+        }
+      }
+    }
+    return { ok: true, capture: session };
+  }
+
+  if (payload.type === "capture-row") {
+    const parsed = captureRowSchema.safeParse(payload.row);
+    if (!parsed.success) {
+      return { ok: false };
+    }
+    const senderUrl = sender.tab?.url;
+    if (senderUrl) {
+      const allowed = captureProviders().some((provider) =>
+        provider.hosts.some((pattern) => senderUrl.startsWith(pattern.replace("/*", "/"))),
+      );
+      if (!allowed) {
+        return { ok: false };
+      }
+    }
+    await addCaptureRow(parsed.data);
+    return { ok: true };
+  }
+
+  if (payload.type === "page-reading") {
+    return { ok: true };
   }
 
   return { ok: false };

@@ -1,0 +1,73 @@
+import type { ProviderConfig } from "../types";
+
+/** Kept for adapter tests. Excluded from the production build. */
+export const API_HOSTS = [
+  "https://api.elevenlabs.io/*",
+  "https://openrouter.ai/*",
+  "https://api.deepseek.com/*",
+  "https://api.openai.com/*",
+  "https://api.anthropic.com/*",
+] as const;
+
+export const apiProviders: ProviderConfig[] = [
+  {
+    id: "elevenlabs-api",
+    name: "ElevenLabs API",
+    kind: "media",
+    source: "api",
+    verification: "unverified",
+    hosts: ["https://api.elevenlabs.io/*"],
+    siteUrl: "https://elevenlabs.io/",
+    needsKey: true,
+    powerfulKey: false,
+    keyHint: "xi-api-key from ElevenLabs",
+  },
+  {
+    id: "openrouter",
+    name: "OpenRouter",
+    kind: "api",
+    source: "api",
+    verification: "unverified",
+    hosts: ["https://openrouter.ai/*"],
+    siteUrl: "https://openrouter.ai/",
+    needsKey: true,
+    powerfulKey: true,
+    keyHint: "Management key, or a normal key",
+  },
+  {
+    id: "deepseek",
+    name: "DeepSeek",
+    kind: "api",
+    source: "api",
+    verification: "unverified",
+    hosts: ["https://api.deepseek.com/*"],
+    siteUrl: "https://api.deepseek.com/",
+    needsKey: true,
+    powerfulKey: false,
+    keyHint: "DeepSeek API key",
+  },
+  {
+    id: "openai",
+    name: "OpenAI API",
+    kind: "api",
+    source: "api",
+    verification: "unverified",
+    hosts: ["https://api.openai.com/*"],
+    siteUrl: "https://api.openai.com/",
+    needsKey: true,
+    powerfulKey: true,
+    keyHint: "Admin key",
+  },
+  {
+    id: "anthropic",
+    name: "Anthropic API",
+    kind: "api",
+    source: "api",
+    verification: "unverified",
+    hosts: ["https://api.anthropic.com/*"],
+    siteUrl: "https://api.anthropic.com/",
+    needsKey: true,
+    powerfulKey: true,
+    keyHint: "Admin API key",
+  },
+];
