@@ -1,6 +1,6 @@
 # Fixtures
 
-These files are copied from official provider docs. They are not live captures.
+Docs fixtures are copied from official provider docs. They are not live captures. Signed-in web fixtures are added only after a real redacted capture.
 
 - `docs/elevenlabs-subscription.json` from ElevenLabs Get user subscription
 - `docs/openrouter-credits.json` from OpenRouter Get remaining credits

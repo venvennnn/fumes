@@ -1,9 +1,7 @@
 import { browser } from "wxt/browser";
-import { STORAGE_SCHEMA_VERSION } from "../engine/schema";
 
 const KEYS_STORAGE = "apiKeys";
 const SALT_STORAGE = "installSalt";
-const VERSION_STORAGE = "schemaVersion";
 
 export type StoredKeys = Record<string, string>;
 
@@ -58,15 +56,11 @@ export async function deleteKey(providerId: string): Promise<void> {
   await browser.storage.local.set({ [KEYS_STORAGE]: keys });
 }
 
-export async function ensureSchemaVersion(): Promise<void> {
-  const stored = await browser.storage.local.get(VERSION_STORAGE);
-  if (stored[VERSION_STORAGE] === STORAGE_SCHEMA_VERSION) {
-    return;
-  }
-  await browser.storage.local.set({ [VERSION_STORAGE]: STORAGE_SCHEMA_VERSION });
+export async function listKeyedProviders(): Promise<string[]> {
+  return Object.keys(await readKeys());
 }
 
-export function redactSecrets(value: string, keys: StoredKeys): string {
+export function redactSecrets(value: string, keys: Record<string, string>): string {
   let output = value;
   for (const key of Object.values(keys)) {
     if (key.length > 0) {

@@ -225,8 +225,9 @@ export async function refreshApiProvider(
   const budget = settings.monthlyBudgets[providerId] ?? null;
 
   let snapshot: ProviderSnapshot;
-  if (providerId === "elevenlabs") {
+  if (providerId === "elevenlabs-api" || providerId === "elevenlabs") {
     snapshot = await refreshElevenLabs(key, now, fetchImpl);
+    snapshot = { ...snapshot, providerId: "elevenlabs-api" };
   } else if (providerId === "openrouter") {
     snapshot = await refreshOpenRouter(key, now, fetchImpl);
   } else if (providerId === "deepseek") {

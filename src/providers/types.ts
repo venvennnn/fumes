@@ -11,6 +11,7 @@ export interface ProviderConfig {
   source: ProviderSource;
   verification: Verification;
   hosts: string[];
+  siteUrl: string;
   needsKey: boolean;
   powerfulKey: boolean;
   keyHint: string;
