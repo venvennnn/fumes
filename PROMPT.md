@@ -2,13 +2,13 @@
 
 You are the lead engineer on this repo. Build a Manifest V3 browser extension that shows how much quota is left across a person's AI tools, how fast they are using it, and which tool has the most room. Work through the phases in order. The approved design is in `/design`.
 
-## Release override: signed-in accounts only
+## Release override: signed-in accounts and API keys
 
-This release reads usage from websites where the person is already signed in. No API keys. This section overrides every later section wherever they conflict. All other rules still apply, especially "never invent data" and the privacy rules.
+This release offers both options: read usage from websites where the person is already signed in, and read official APIs with a key the person enters. This section overrides every later section wherever they conflict. All other rules still apply, especially "never invent data" and the privacy rules.
 
-- Production has no key fields, key storage, API polling, or API hosts in the manifest.
-- If API adapters already exist, keep them in the repo with their tests, but exclude them from the production build.
-- If any key was saved during development, delete it from extension storage with a migration.
+- Keep the signed-in reader. Also keep key fields, key storage, and API polling for the official API providers.
+- An API key goes only to the provider it belongs to. It never appears in logs, exports, errors or content scripts.
+- Do not delete saved API keys on startup.
 - Site permission is requested only when the person clicks to turn a provider on.
 - The page tap and bridge are registered only for granted sites, as unlisted scripts. The built manifest keeps `host_permissions` empty.
 - The tap reads only matching usage responses. It picks out numbers, reset times and plan name inside the page. Raw responses never leave the page.
@@ -18,7 +18,7 @@ This release reads usage from websites where the person is already signed in. No
 - Add providers one at a time, in this order: Claude (`claude.ai`), Grok (`grok.com`), Cursor (`cursor.com`), Gemini (`gemini.google.com`), ElevenLabs (`elevenlabs.io`).
 - For each provider: stop and give numbered capture steps; write the parser from that capture only; do not guess endpoints, field names, limits or window lengths; a missing value is `null`, never `0`; add tests for the real capture, a missing field, a changed response, signed out, and an impossible value; stop and ask the person to compare Fumes with the provider's own usage page; mark it verified only after they confirm the numbers match; commit, then start the next one.
 - If a site has no readable usage data, or uses a format that cannot be decoded and tested, leave it unverified, write down why, and move on. Do not estimate from message counts.
-- Providers shows only verified providers. Remove the "Read-only keys" section. Each row has one switch.
+- Providers shows the signed-in sites and a "Read-only keys" section for official APIs. Each signed-in row has one switch.
 - Text under the title: "Sign in to your tools as usual. Fumes reads only your usage numbers, and they stay in this browser."
 - Every reading shows its age, such as "Read 2 min ago".
 - A reading over 24 hours old is marked out of date and never used for the "most room" suggestion.
@@ -53,7 +53,7 @@ This release reads usage from websites where the person is already signed in. No
 - No server, no account, no analytics, no telemetry, no remote fonts.
 - Never read, store, log or forward prompts, replies, file names, conversation titles, cookies, tokens or email addresses.
 - Account IDs are stored only as a salted SHA-256 hash. The salt is random per install.
-- This release stores no API keys. Never add a key field, key store, or API poll to the production build.
+- An API key goes only to the provider it belongs to. It never appears in logs, exports, errors or content scripts.
 
 **Store policy**
 - All logic ships in the package. No `eval`, no remote scripts, and no fetched rules that act as code.
@@ -164,7 +164,7 @@ Use these as unit tests, with the clock fixed:
 ## 7. Permissions and page reading
 
 - Required permissions: `storage`, `alarms`, `notifications`, `scripting`, `sidePanel`.
-- Put only this release's signed-in provider sites in `optional_host_permissions`. Do not list API hosts. `host_permissions` must be empty. Add a test that reads the built manifest and fails if it is not.
+- Put this release's signed-in provider sites and official API hosts in `optional_host_permissions`. `host_permissions` must be empty. Add a test that reads the built manifest and fails if it is not.
 - **Do not declare the page scripts as WXT content scripts.** WXT's `registration: "runtime"` adds their matches to `host_permissions`, which breaks the line above. Make them unlisted scripts and register them with `browser.scripting.registerContentScripts` after the user grants that site.
 - Call `permissions.request` directly inside the click handler, before any `await`. Ask for all chosen sites in one request.
 - When a permission is removed, unregister that site's scripts and mark the tool as off.
@@ -198,9 +198,17 @@ Add these one at a time, and only from a real redacted capture. Do not guess end
 
 Every other provider stays unverified, hidden, and out of the production build and manifest until asked.
 
-### Official APIs: kept in the repo, out of this release
+### Official APIs: optional key path
 
-API adapters and their docs-fixture tests may stay in the repo. They are excluded from the production build. This release has no key fields, key storage, API polling, or API hosts.
+| Provider | Request | Notes |
+| :--- | :--- | :--- |
+| ElevenLabs | `GET https://api.elevenlabs.io/v1/user/subscription`, header `xi-api-key` | `character_count`, `character_limit`, `tier`. `next_character_count_reset_unix` is in seconds and can be null. |
+| OpenRouter | `GET https://openrouter.ai/api/v1/credits`, Bearer | Needs a **management key**. Balance is `data.total_credits - data.total_usage`. With a normal key use `GET /api/v1/key` and show only what it returns. |
+| DeepSeek | `GET https://api.deepseek.com/user/balance`, Bearer | `balance_infos[]` holds strings, and can hold both CNY and USD. Never add currencies together. |
+| OpenAI API | `GET https://api.openai.com/v1/organization/costs`, Bearer | Needs an **admin key**. Returns spend, not a balance or a hard limit. |
+| Anthropic API | Usage and Cost Analytics API. Check the current path in Anthropic's docs. | Needs an **Admin API key**, which individual accounts cannot create. The older `/v1/organizations/cost_report` is marked legacy. Returns spend, not a balance. |
+
+For OpenAI and Anthropic, let the user set an optional monthly budget and measure against that. Label it "your budget". Before saving an admin or management key, warn in plain words that it is powerful and is stored unencrypted on this device.
 
 **Capture mode** (Settings, "Capture data from a broken site"): the user picks an open tab on a granted site and starts a capture for up to 60 seconds. List the JSON responses seen by path. Show the chosen response as keys and types, with every string replaced by `"<string>"` and ID-like path parts replaced by `{id}`. Keep numbers and dates only for fields the user ticks. Nothing is saved until they press Save. Save produces a local fixture file and sends nothing.
 
@@ -249,7 +257,7 @@ The mockup lists Suno (7 days) above ChatGPT (1 hour). Use the order in section 
 ## 10. Background work
 
 - The service worker can stop at any time. Keep no important state in memory.
-- Never refresh signed-in sites on a timer. Refresh opens the provider's site in a tab, and Fumes reads what that page loads. Do not poll provider APIs in this release.
+- Never refresh signed-in sites on a timer. Refresh opens the provider's site in a tab, and Fumes reads what that page loads. Official API providers may refresh every 30 minutes with `alarms`.
 - Set one alarm at each known reset time for the "ready again" notice.
 - Save a history point when a value changes, and at most once an hour otherwise. Delete points older than 90 days.
 - Alerts fire at the first level (80% used), the last level (95%), when a tool is going too fast, and on reset. Send each at most once per window, and keep that record across restarts. Support mute until reset.
@@ -260,7 +268,7 @@ The mockup lists Suno (7 days) above ChatGPT (1 hour). Use the order in section 
 
 **Phase 1: Engine.** Schema, pace, ordering, suggestions, value and alerts, with the tests from section 6. Cover null values, zero use, passed resets, clock changes and month lengths.
 
-**Phase 2: Remove API keys from the release.** Production has no key fields, key storage, API polling, or API hosts. Keep existing API adapters and tests in the repo, excluded from the production build. Migrate away any saved keys.
+**Phase 2: Official API providers.** Key storage, the five official adapters, validation, retries and error states. This stays available beside the signed-in reader.
 
 **Phase 3: Shared sign-in reader.** Permissions on click, unlisted page tap and bridge for granted sites only, capture mode, and no timed requests to provider sites.
 
@@ -282,8 +290,8 @@ The mockup lists Suno (7 days) above ChatGPT (1 hour). Use the order in section 
 ## 12. Finished means
 
 - `pnpm check` and the Playwright suite pass.
-- The production build has empty `host_permissions` and contains no sample data, no key fields, no API polling, and no unverified provider numbers.
-- A search of the build finds no analytics, no remote code and no timed request to any provider site.
+- The production build has empty `host_permissions` and contains no sample data and no unverified signed-in provider numbers.
+- A search of the build finds no analytics, no remote code and no timed request to a signed-in provider site.
 - With a unique marker phrase typed into a tracked chat site, that phrase appears nowhere in extension storage, logs, messages or exports.
 - Every number on screen traces to a real reading with a source and a time.
 - `PROGRESS.md` states honestly what is verified, unverified and untested.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { browser } from "wxt/browser";
-import { captureProviders, productionProviders, providerById } from "../../src/providers/registry";
+import { captureProviders, productionApiProviders, providerById } from "../../src/providers/registry";
 import {
   collectNumberPaths,
   keepTickedNumbers,
@@ -8,7 +8,8 @@ import {
 } from "../../src/providers/web/redact";
 import type { CaptureRow } from "../../src/providers/web/validate";
 
-const verified = productionProviders();
+const signedIn = captureProviders();
+const apiChoices = productionApiProviders();
 const captureChoices = captureProviders();
 
 interface CaptureSession {
@@ -57,11 +58,20 @@ export default function App() {
 
 function ProvidersPage() {
   const [enabled, setEnabled] = useState<string[]>([]);
+  const [keyed, setKeyed] = useState<string[]>([]);
+  const [selectedApi, setSelectedApi] = useState(apiChoices[0]?.id ?? "elevenlabs-api");
+  const [key, setKey] = useState("");
+  const [budget, setBudget] = useState("");
+  const [status, setStatus] = useState("");
+  const apiProvider = apiChoices.find((item) => item.id === selectedApi) ?? apiChoices[0];
 
   useEffect(() => {
-    void browser.runtime.sendMessage({ type: "list" }).then((response: { settings?: { enabledProviders?: string[] } }) => {
-      setEnabled(response.settings?.enabledProviders ?? []);
-    });
+    void browser.runtime
+      .sendMessage({ type: "list" })
+      .then((response: { settings?: { enabledProviders?: string[] }; keyedProviders?: string[] }) => {
+        setEnabled(response.settings?.enabledProviders ?? []);
+        setKeyed(response.keyedProviders ?? []);
+      });
   }, []);
 
   function toggle(providerId: string, on: boolean) {
@@ -91,37 +101,119 @@ function ProvidersPage() {
       <p className="mt-1.5 mb-8 text-[var(--dim)]">
         Sign in to your tools as usual. Fumes reads only your usage numbers, and they stay in this browser.
       </p>
-      {verified.length === 0 ? (
-        <p className="m-0 px-5 text-[var(--dim)]">No verified tools yet.</p>
-      ) : (
-        <div className="rounded-[24px] bg-[var(--card)] py-1">
-          {verified.map((provider) => {
-            const on = enabled.includes(provider.id);
-            return (
-              <button
-                key={provider.id}
-                type="button"
-                role="switch"
-                aria-checked={on}
-                onClick={() => toggle(provider.id, !on)}
-                className="flex h-[52px] w-full items-center justify-between border-0 bg-transparent px-5 text-left text-[15px] font-medium"
+      <h2 className="mb-2 px-5 text-[13px] leading-[18px] font-semibold text-[var(--dim)]">Signed in</h2>
+      <div className="rounded-[24px] bg-[var(--card)] py-1">
+        {signedIn.map((provider) => {
+          const on = enabled.includes(provider.id);
+          return (
+            <button
+              key={provider.id}
+              type="button"
+              role="switch"
+              aria-checked={on}
+              onClick={() => toggle(provider.id, !on)}
+              className="flex h-[52px] w-full items-center justify-between border-0 bg-transparent px-5 text-left text-[15px] font-medium"
+            >
+              {provider.name}
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-12 rounded-[14px] p-[3px]"
+                style={{
+                  background: on ? "var(--action)" : "#B4B9C2",
+                  justifyContent: on ? "flex-end" : "flex-start",
+                }}
               >
-                {provider.name}
-                <span
-                  aria-hidden="true"
-                  className="flex h-7 w-12 rounded-[14px] p-[3px]"
-                  style={{
-                    background: on ? "var(--action)" : "#B4B9C2",
-                    justifyContent: on ? "flex-end" : "flex-start",
-                  }}
-                >
-                  <span className="h-[22px] w-[22px] rounded-[11px] bg-white" />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+                <span className="h-[22px] w-[22px] rounded-[11px] bg-white" />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <h2 className="mt-8 mb-2 px-5 text-[13px] leading-[18px] font-semibold text-[var(--dim)]">Read-only keys</h2>
+      <div className="rounded-[24px] bg-[var(--card)] px-5 py-4">
+        <label className="block font-medium" htmlFor="api-provider">
+          Tool
+        </label>
+        <select
+          id="api-provider"
+          className="mt-2 h-10 w-full rounded-[20px] bg-[var(--ground)] px-3"
+          value={selectedApi}
+          onChange={(event) => setSelectedApi(event.target.value)}
+        >
+          {apiChoices.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+              {keyed.includes(item.id) ? " · key saved" : ""}
+            </option>
+          ))}
+        </select>
+        {apiProvider?.powerfulKey ? (
+          <p className="mt-3 mb-0 text-[13px] text-[var(--low-text)]">
+            This key is powerful. It is stored unencrypted on this device and is sent only to {apiProvider.name}.
+          </p>
+        ) : null}
+        <label className="mt-3 block font-medium" htmlFor="api-key">
+          API key
+        </label>
+        <input
+          id="api-key"
+          type="password"
+          autoComplete="off"
+          value={key}
+          onChange={(event) => setKey(event.target.value)}
+          placeholder={apiProvider?.keyHint ?? "Paste key"}
+          className="mt-2 h-10 w-full rounded-[20px] bg-[var(--ground)] px-3"
+        />
+        {apiProvider?.id === "openai" || apiProvider?.id === "anthropic" ? (
+          <>
+            <label className="mt-3 block font-medium" htmlFor="budget">
+              Optional monthly budget
+            </label>
+            <input
+              id="budget"
+              inputMode="decimal"
+              value={budget}
+              onChange={(event) => setBudget(event.target.value)}
+              placeholder="Your budget"
+              className="mt-2 h-10 w-full rounded-[20px] bg-[var(--ground)] px-3"
+            />
+          </>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => {
+            if (!apiProvider) {
+              return;
+            }
+            const permission = browser.permissions.request({ origins: apiProvider.hosts });
+            void permission.then(async (granted) => {
+              if (!granted) {
+                setStatus("Site access was not granted.");
+                return;
+              }
+              const monthlyBudget = budget.trim() === "" ? undefined : Number(budget);
+              const response = (await browser.runtime.sendMessage({
+                type: "save-and-refresh",
+                providerId: apiProvider.id,
+                key,
+                monthlyBudget: Number.isFinite(monthlyBudget) ? monthlyBudget : undefined,
+              })) as { ok?: boolean; snapshot?: { status?: string } };
+              setKey("");
+              if (response.ok) {
+                setKeyed((current) => (current.includes(apiProvider.id) ? current : [...current, apiProvider.id]));
+                setStatus(response.snapshot?.status === "ok" ? "Reading saved." : "The key was saved. The reading could not be updated.");
+              } else {
+                setStatus("The key could not be saved.");
+              }
+            });
+          }}
+          className="mt-4 h-10 w-full rounded-[20px] bg-[var(--action)] font-semibold text-white"
+        >
+          Save and refresh
+        </button>
+        <p className="mt-3 mb-0 text-[13px] text-[var(--dim)]">{status}</p>
+      </div>
     </main>
   );
 }

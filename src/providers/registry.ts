@@ -1,3 +1,4 @@
+import { apiProviderById, apiProviders } from "./api/registry";
 import type { ProviderConfig } from "./types";
 
 export const CAPTURE_HOSTS = [
@@ -78,12 +79,16 @@ export function productionProviders(): ProviderConfig[] {
   return providers.filter((provider) => provider.verification === "verified");
 }
 
+export function productionApiProviders(): ProviderConfig[] {
+  return apiProviders.filter((provider) => provider.verification === "verified");
+}
+
 export function captureProviders(): ProviderConfig[] {
   return providers;
 }
 
 export function providerById(id: string): ProviderConfig | undefined {
-  return providers.find((provider) => provider.id === id);
+  return providers.find((provider) => provider.id === id) ?? apiProviderById(id);
 }
 
 export function providerForHost(hostname: string): ProviderConfig | undefined {

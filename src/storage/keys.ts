@@ -50,6 +50,16 @@ export async function saveKey(providerId: string, key: string): Promise<void> {
   await browser.storage.local.set({ [KEYS_STORAGE]: keys });
 }
 
+export async function deleteKey(providerId: string): Promise<void> {
+  const keys = await readKeys();
+  delete keys[providerId];
+  await browser.storage.local.set({ [KEYS_STORAGE]: keys });
+}
+
+export async function listKeyedProviders(): Promise<string[]> {
+  return Object.keys(await readKeys());
+}
+
 export function redactSecrets(value: string, keys: Record<string, string>): string {
   let output = value;
   for (const key of Object.values(keys)) {

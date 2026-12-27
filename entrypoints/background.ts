@@ -1,4 +1,5 @@
 import { browser, defineBackground } from "#imports";
+import { refreshApiProvider, refreshEnabledApiProviders } from "../src/providers/api/refresh";
 import { captureProviders, providerById } from "../src/providers/registry";
 import { addCaptureRow, readCaptureSession, writeCaptureSession } from "../src/providers/web/capture-store";
 import { captureRowSchema } from "../src/providers/web/validate";
@@ -7,28 +8,40 @@ import {
   registerProviderScripts,
   unregisterProviderScripts,
 } from "../src/providers/web/scripts";
+import { deleteKey, listKeyedProviders, saveKey } from "../src/storage/keys";
 import { ensureSchemaVersion } from "../src/storage/migrate";
-import { disableProvider, enableProvider, readSettings } from "../src/storage/settings";
+import { disableProvider, enableProvider, readSettings, setMonthlyBudget } from "../src/storage/settings";
 import { listSnapshots } from "../src/storage/snapshots";
 
 const CAPTURE_MS = 60_000;
+const REFRESH_ALARM = "refresh-api";
 
 export default defineBackground(() => {
   void browser.storage.local.setAccessLevel({
     accessLevel: "TRUSTED_CONTEXTS",
   });
   void ensureSchemaVersion().then(() => reconcileScripts());
+  void browser.alarms.create(REFRESH_ALARM, { periodInMinutes: 30 });
 
   browser.runtime.onInstalled.addListener(() => {
     void ensureSchemaVersion().then(() => reconcileScripts());
+    void browser.alarms.create(REFRESH_ALARM, { periodInMinutes: 30 });
+    void refreshEnabledApiProviders();
   });
 
   browser.runtime.onStartup.addListener(() => {
     void reconcileScripts();
+    void refreshEnabledApiProviders();
   });
 
   browser.permissions.onRemoved.addListener(() => {
     void reconcileScripts();
+  });
+
+  browser.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === REFRESH_ALARM) {
+      void refreshEnabledApiProviders();
+    }
   });
 
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -49,6 +62,8 @@ async function handleMessage(
     providerId?: unknown;
     tabId?: unknown;
     row?: unknown;
+    key?: unknown;
+    monthlyBudget?: unknown;
   };
 
   if (payload.type === "list") {
@@ -57,6 +72,7 @@ async function handleMessage(
       snapshots: await listSnapshots(),
       settings: await readSettings(),
       capture: await readCaptureSession(),
+      keyedProviders: await listKeyedProviders(),
     };
   }
 
@@ -70,13 +86,51 @@ async function handleMessage(
       return { ok: false, reason: "permission" };
     }
     await enableProvider(provider.id);
-    await registerProviderScripts(provider.id);
+    if (provider.source === "web") {
+      await registerProviderScripts(provider.id);
+    }
     return { ok: true };
   }
 
   if (payload.type === "disable-provider" && typeof payload.providerId === "string") {
     await disableProvider(payload.providerId);
     await unregisterProviderScripts(payload.providerId);
+    if (providerById(payload.providerId)?.source === "api") {
+      await deleteKey(payload.providerId);
+    }
+    return { ok: true };
+  }
+
+  if (payload.type === "save-and-refresh" && typeof payload.providerId === "string") {
+    const provider = providerById(payload.providerId);
+    if (!provider || provider.source !== "api") {
+      return { ok: false };
+    }
+    const granted = await browser.permissions.contains({ origins: provider.hosts });
+    if (!granted) {
+      return { ok: false, reason: "permission" };
+    }
+    if (typeof payload.key === "string" && payload.key.length > 0) {
+      await saveKey(provider.id, payload.key);
+    }
+    if (typeof payload.monthlyBudget === "number" && Number.isFinite(payload.monthlyBudget)) {
+      await setMonthlyBudget(provider.id, payload.monthlyBudget);
+    }
+    await enableProvider(provider.id);
+    const snapshot = await refreshApiProvider(provider.id);
+    return { ok: true, snapshot };
+  }
+
+  if (payload.type === "refresh" && typeof payload.providerId === "string") {
+    const provider = providerById(payload.providerId);
+    if (!provider) {
+      return { ok: false };
+    }
+    if (provider.source === "api") {
+      const snapshot = await refreshApiProvider(provider.id);
+      return { ok: true, snapshot };
+    }
+    await browser.tabs.create({ url: provider.siteUrl });
     return { ok: true };
   }
 

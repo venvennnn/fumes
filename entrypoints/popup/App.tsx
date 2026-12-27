@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { browser } from "wxt/browser";
 import { applyPassedReset, headline } from "../../src/engine/pace";
 import type { ProviderSnapshot } from "../../src/engine/schema";
-import { productionProviders, providerById } from "../../src/providers/registry";
+import { productionApiProviders, productionProviders, providerById } from "../../src/providers/registry";
 import { noReadingMessage, readingCaption, signedOutMessage } from "../../src/ui/copy";
 
-const providers = productionProviders();
+const providers = [...productionProviders(), ...productionApiProviders()];
 
 export default function App() {
   const [snapshots, setSnapshots] = useState<ProviderSnapshot[]>([]);
@@ -94,7 +94,7 @@ export default function App() {
         <section className="mb-3 rounded-[24px] bg-[var(--card)] px-5 py-[18px]">
           <h2 className="m-0 text-[20px] leading-[25px] font-semibold tracking-[-0.015em]">Nothing tracked yet</h2>
           <p className="mt-2 mb-0 text-[var(--dim)]">
-            Sign in to your tools as usual. Fumes reads only your usage numbers, and they stay in this browser.
+            Sign in to your tools as usual, or add a read-only API key. Fumes reads only your usage numbers, and they stay in this browser.
           </p>
           <button
             type="button"

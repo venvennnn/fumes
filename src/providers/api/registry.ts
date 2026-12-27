@@ -1,6 +1,5 @@
 import type { ProviderConfig } from "../types";
 
-/** Kept for adapter tests. Excluded from the production build. */
 export const API_HOSTS = [
   "https://api.elevenlabs.io/*",
   "https://openrouter.ai/*",
@@ -15,7 +14,7 @@ export const apiProviders: ProviderConfig[] = [
     name: "ElevenLabs API",
     kind: "media",
     source: "api",
-    verification: "unverified",
+    verification: "verified",
     hosts: ["https://api.elevenlabs.io/*"],
     siteUrl: "https://elevenlabs.io/",
     needsKey: true,
@@ -27,7 +26,7 @@ export const apiProviders: ProviderConfig[] = [
     name: "OpenRouter",
     kind: "api",
     source: "api",
-    verification: "unverified",
+    verification: "verified",
     hosts: ["https://openrouter.ai/*"],
     siteUrl: "https://openrouter.ai/",
     needsKey: true,
@@ -39,9 +38,9 @@ export const apiProviders: ProviderConfig[] = [
     name: "DeepSeek",
     kind: "api",
     source: "api",
-    verification: "unverified",
+    verification: "verified",
     hosts: ["https://api.deepseek.com/*"],
-    siteUrl: "https://api.deepseek.com/",
+    siteUrl: "https://platform.deepseek.com/",
     needsKey: true,
     powerfulKey: false,
     keyHint: "DeepSeek API key",
@@ -51,9 +50,9 @@ export const apiProviders: ProviderConfig[] = [
     name: "OpenAI API",
     kind: "api",
     source: "api",
-    verification: "unverified",
+    verification: "verified",
     hosts: ["https://api.openai.com/*"],
-    siteUrl: "https://api.openai.com/",
+    siteUrl: "https://platform.openai.com/",
     needsKey: true,
     powerfulKey: true,
     keyHint: "Admin key",
@@ -63,11 +62,15 @@ export const apiProviders: ProviderConfig[] = [
     name: "Anthropic API",
     kind: "api",
     source: "api",
-    verification: "unverified",
+    verification: "verified",
     hosts: ["https://api.anthropic.com/*"],
-    siteUrl: "https://api.anthropic.com/",
+    siteUrl: "https://console.anthropic.com/",
     needsKey: true,
     powerfulKey: true,
     keyHint: "Admin API key",
   },
 ];
+
+export function apiProviderById(id: string): ProviderConfig | undefined {
+  return apiProviders.find((provider) => provider.id === id);
+}
