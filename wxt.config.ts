@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "wxt";
+import { API_HOSTS } from "./src/providers/registry";
 
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
@@ -9,6 +10,7 @@ export default defineConfig({
     description: "Know before you run out.",
     permissions: ["storage", "alarms", "notifications", "scripting", "sidePanel"],
     host_permissions: [],
+    optional_host_permissions: [...API_HOSTS],
     action: {
       default_title: "Fumes",
     },
