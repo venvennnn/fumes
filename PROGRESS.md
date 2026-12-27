@@ -5,7 +5,7 @@ Checklist of the phases in `PROMPT.md`. Updated at the end of each phase.
 ## Phases
 
 - [x] Phase 0: Setup. Scaffold, tokens, `pnpm check` and CI. Empty popup loads in Chrome with empty `host_permissions`.
-- [ ] Phase 1: Engine. Schema, pace, ordering, suggestions, value and alerts, with the tests from section 6.
+- [x] Phase 1: Engine. Schema, pace, ordering, suggestions, value and alerts, with the tests from section 6.
 - [ ] Phase 2: API providers. Key storage, five official adapters, validation, retries and error states.
 - [ ] Phase 3: Popup. All popup states in light and dark.
 - [ ] Phase 4: Claude and capture mode. Permissions, script registration, page tap, bridge and capture.
@@ -17,7 +17,7 @@ Checklist of the phases in `PROMPT.md`. Updated at the end of each phase.
 
 ## Status
 
-Phase 0 is done. No provider adapter has been written. Every provider is unverified.
+Phase 1 is done. Engine functions are covered by unit tests. No provider adapter has been written. Every provider is unverified.
 
 ## Docs vs spec
 
@@ -26,13 +26,10 @@ Phase 0 is done. No provider adapter has been written. Every provider is unverif
 ## Tested / not tested
 
 Tested:
-- `pnpm check` (typecheck, lint, unit tests, production build, built-manifest `host_permissions` test)
-- Playwright loaded `.output/chrome-mv3` in Chromium and opened `popup.html`
-- Popup showed “Fumes” and “Nothing tracked yet”, with no percentage
-- Built manifest `host_permissions` is `[]`
-- Light and dark popup screenshots used the token backgrounds
-- Production CSS referenced `/fonts/InterVariable.woff2` and no remote font host
+- `pnpm check` after Phase 1
+- 20 engine unit tests, including the five pace rows from the spec, nulls, zero use, passed resets, a clock before window start, and real February, leap February and March lengths
+- Playwright popup load from Phase 0, rerun after Phase 1
 
 Not tested:
-- Loading the unpacked extension in a headed Chrome window by hand
+- Any live provider reading
 - Edge, Brave, Arc
