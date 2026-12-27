@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toolbar popup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B62E0;text-decoration:none}a:hover{color:#084AAB}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7FB0F7;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}.t tbody tr:last-child>*{border-bottom:0}
+@media (prefers-reduced-motion:no-preference){button{transition:transform .16s ease}button:active{transform:scale(.98)}}
+</style>
+</helmet>
+<div style="width: 400px; height: 600px; box-sizing: border-box; padding: 0 12px; background: {{c.ground}}; color: {{c.ink}}; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; overflow-y: auto; scrollbar-width: none">
+<header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px 0 8px"><h1 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em">Fumes</h1><div style="display: flex; gap: 8px"><a href="SidePanel.dc.html" aria-label="Open side panel" style="width: 32px; height: 32px; border-radius: 16px; background: {{c.card}}; color: {{c.ink}}; display: grid; place-items: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2.5"></rect><path d="M10 2.5v11"></path></svg></a><a href="Settings.dc.html" aria-label="Settings" style="width: 32px; height: 32px; border-radius: 16px; background: {{c.card}}; color: {{c.ink}}; display: grid; place-items: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6M12 5h2M2 11h2M8 11h6"></path><circle cx="10" cy="5" r="1.8"></circle><circle cx="6" cy="11" r="1.8"></circle></svg></a></div></header>
+<section aria-live="polite" style="background: {{c.card}}; border-radius: 24px; padding: 18px 16px 16px">
+<div style="padding: 0 4px">
+<div style="font-weight: 600">{{ s.name }} <span style="font-weight: 400; color: {{c.dim}}">{{ s.plan }}</span></div>
+<div style="margin: 10px 0 20px; display: flex; align-items: baseline; gap: 8px"><strong style="font-size: 48px; line-height: 50px; font-weight: 700; letter-spacing: -0.035em">{{ s.fig }}</strong><span style="color: {{c.dim}}">{{ s.cap }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><sc-for list="{{ s.windows }}" as="w" hint-placeholder-count="2"><div role="img" aria-label="{{ w.aria }}"><div style="display: flex; gap: 6px; font-size: 13px; line-height: 18px; margin-bottom: 6px"><strong style="font-weight: 600">{{ w.label }}</strong><span style="color: {{c.dim}}">{{ w.reset }}</span><strong style="margin-left: auto; font-weight: 600">{{ w.pct }}</strong></div><div style="height: 8px; border-radius: 4px; background: {{ w.tr }}"><div style="width: {{ w.pct }}; height: 8px; border-radius: 4px; background: {{ w.col }}"></div></div></div></sc-for></div>
+</div>
+<button type="button" style="height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: {{c.blue}}; color: #FFFFFF; font: 600 15px/20px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; width: 100%; margin-top: 20px">{{ action }}</button>
+</section>
+<h2 style="margin: 0; padding: 18px 20px 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: {{c.dim}}">Also running low</h2>
+<div style="background: {{c.card}}; border-radius: 24px; padding: 4px 0"><sc-for list="{{ low }}" as="p" hint-placeholder-count="2"><button type="button" onClick="{{ p.pick }}" style="width: 100%; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 16px; border: 0; background: transparent; color: inherit; font: 15px/20px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer"><svg aria-hidden="true" width="38" height="38" viewBox="-20 -20 40 40" style="display: block; flex: none"><circle r="17.25" fill="none" stroke="{{ p.tr }}" stroke-width="3.5"></circle><circle r="17.25" fill="none" stroke="{{ p.col }}" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ p.n }} 100" transform="rotate(-90)"></circle><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="600" fill="{{c.ink}}">{{ p.mono }}</text></svg><span style="flex: 1"><strong style="display: block; font-weight: 500">{{ p.name }}</strong><span style="display: block; font-size: 13px; line-height: 17px; color: {{c.dim}}">{{ p.sub }}</span></span><strong style="font-size: 17px; font-weight: 600">{{ p.fig }}</strong></button></sc-for></div>
+<div style="background: {{c.card}}; border-radius: 24px; margin: 10px 0 12px">
+<button type="button" onClick="{{ toggle }}" aria-expanded="{{ open }}" style="width: 100%; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border: 0; background: transparent; color: inherit; font: 500 15px/20px Inter, system-ui, sans-serif; text-align: left; cursor: pointer"><span style="flex: 1">{{ okLabel }}</span><span style="display: flex; gap: 4px"><sc-for list="{{ ok }}" as="p" hint-placeholder-count="7"><svg aria-hidden="true" width="16" height="16" viewBox="-20 -20 40 40" style="display: block; flex: none"><circle r="15.5" fill="none" stroke="{{ p.tr }}" stroke-width="7"></circle><circle r="15.5" fill="none" stroke="{{ p.col }}" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ p.n }} 100" transform="rotate(-90)"></circle></svg></sc-for></span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="{{c.dim}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none; transform: {{ rot }}"><path d="M4 2l4 4-4 4"></path></svg></button>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><div style="padding-bottom: 4px"><sc-for list="{{ ok }}" as="p" hint-placeholder-count="7"><button type="button" onClick="{{ p.pick }}" style="width: 100%; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 16px; border: 0; background: transparent; color: inherit; font: 15px/20px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer"><svg aria-hidden="true" width="38" height="38" viewBox="-20 -20 40 40" style="display: block; flex: none"><circle r="17.25" fill="none" stroke="{{ p.tr }}" stroke-width="3.5"></circle><circle r="17.25" fill="none" stroke="{{ p.col }}" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ p.n }} 100" transform="rotate(-90)"></circle><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="600" fill="{{c.ink}}">{{ p.mono }}</text></svg><span style="flex: 1"><strong style="display: block; font-weight: 500">{{ p.name }}</strong><span style="display: block; font-size: 13px; line-height: 17px; color: {{c.dim}}">{{ p.sub }}</span></span><strong style="font-size: 17px; font-weight: 600">{{ p.fig }}</strong></button></sc-for></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["light", "dark"], "default": "light"}, "$preview": {"width": 400, "height": 600}}'>
+// Sample values for the mockup. type, name, plan, source, figure, caption, running out?, [window, % left, % that should be left at an even pace, reset], updated
+const DATA = [
+  ['Chat', 'Claude', 'Max, Work', 'Exact reading', '27 min', 'left at this pace', 1, [['5 hour', 12, 34, 'Resets in 1h 42m'], ['Weekly', 39, 32, 'Resets in 2d 6h']], '2 min ago'],
+  ['Media', 'ElevenLabs', 'Creator', 'Exact reading', '29%', 'left this month', 0, [['Monthly', 29, 30, 'Resets in 9d']], '12 min ago'],
+  ['APIs', 'OpenRouter', 'Prepaid', 'Exact reading', '$6.40', 'credit left', 0, [['Credits', 32, null, 'Doesn’t reset']], '12 min ago'],
+  ['Media', 'Runway', 'Standard', 'From your open tab', '36%', 'left this month', 0, [['Monthly', 36, 40, 'Resets in 12d']], '3h ago'],
+  ['Media', 'Suno', 'Pro', 'From your open tab', '7 days', 'left at this pace', 1, [['Monthly', 38, 60, 'Resets in 18d']], '1h ago'],
+  ['Chat', 'ChatGPT', 'Plus', 'From your open tab', '1 hour', 'left at this pace', 1, [['5 hour', 50, 80, 'Resets in 4h'], ['Weekly', 66, 59, 'Resets in 4d 3h']], '6 min ago'],
+  ['Coding', 'GitHub Copilot', 'Pro', 'From your open tab', '68%', 'left this month', 0, [['Monthly', 68, 16, 'Resets in 5d']], '40 min ago'],
+  ['Chat', 'Perplexity', 'Pro', 'Estimated from your messages', '78%', 'left today', 0, [['Daily', 78, 59, 'Resets in 14h']], '40 min ago'],
+  ['Chat', 'Gemini', 'AI Pro', 'From your open tab', '82%', 'left this week', 0, [['5 hour', 88, 67, 'Resets in 3h 20m'], ['Weekly', 82, 72, 'Resets in 5d 1h']], '1h ago'],
+  ['Chat', 'Grok', 'SuperGrok', 'From your open tab', '91%', 'left this week', 0, [['Weekly', 91, 26, 'Resets in 1d 20h']], '1h ago'],
+].map(([type, name, plan, source, fig, cap, low, ws, updated]) => ({ type, name, plan, source, fig, cap, low, updated, mono: { Claude: 'Cl', ElevenLabs: 'El', OpenRouter: 'Or', Runway: 'Ru', Suno: 'Su', ChatGPT: 'Gp', 'GitHub Copilot': 'Co', Perplexity: 'Px', Gemini: 'Ge', Grok: 'Gk' }[name], left: Math.min(...ws.map((w) => w[1])) + '%',
+  windows: ws.map(([label, l, e, reset]) => ({ label, reset, pct: l + '%', tick: (e ?? 0) + '%', show: e === null ? 'none' : 'block', low: low && l < e, aria: `${label}: ${l}% left` })) }));
+class Component extends DCLogic {
+  state = { sel: 'Claude', open: false };
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const c = dark ? { ground: '#101113', card: '#1E2024', ink: '#F3F4F6', dim: '#A3A8B0', blue: '#2F6FE4', ok: '#46C583', okT: '#22392E', lo: '#FF9352', loT: '#46301F' }
+      : { ground: '#F1F2F5', card: '#FFFFFF', ink: '#1A1C20', dim: '#5F646D', blue: '#0B62E0', ok: '#2FA36B', okT: '#DCF0E5', lo: '#F0701C', loT: '#FCE5D7' };
+    const paint = (low) => ({ col: low ? c.lo : c.ok, tr: low ? c.loT : c.okT });
+    const d = DATA.find((x) => x.name === this.state.sel);
+    const s = { ...d, windows: d.windows.map((w) => ({ ...w, ...paint(w.low) })) };
+    const rows = DATA.filter((x) => x !== d).map((x) => ({ ...x, ...paint(x.low), n: parseInt(x.left), sub: x.low ? x.cap : x.windows[0].reset, pick: () => this.setState({ sel: x.name, open: false }) }));
+    const low = rows.filter((x) => x.low), ok = rows.filter((x) => !x.low), open = this.state.open;
+    return { c, s, low, ok, open, rot: open ? 'rotate(90deg)' : 'none', okLabel: `${ok.length} on track`, action: d.low ? 'Switch to Grok, 91% left' : `Open ${d.name}`, toggle: () => this.setState({ open: !open }) };
+  }
+}
+</script>
+</body>
+</html>

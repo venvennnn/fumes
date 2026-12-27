@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "../../src/ui/tokens.css";
+
+html,
+body,
+#root {
+  width: 400px;
+  min-height: 600px;
+}
